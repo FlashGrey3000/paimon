@@ -23,10 +23,8 @@ type Schedule struct {
 }
 
 type Action struct {
-	Type    string `json:"type"`
-	Class   string `json:"class,omitempty"`
-	Message string `json:"message,omitempty"`
-	Path    string `json:"path,omitempty"`
+	Type   string            `json:"type"`
+	Params map[string]string `json:"params,omitempty"`
 }
 
 var validDays = map[string]bool{
@@ -118,12 +116,12 @@ func (a Action) Validate() error {
 
 	switch a.Type {
 	case "log":
-		if a.Message == "" {
+		if a.Params["message"] == "" {
 			return fmt.Errorf("log action requires a message")
 		}
 
 	case "script":
-		if a.Path == "" {
+		if a.Params["path"] == "" {
 			return fmt.Errorf("script action requires a path")
 		}
 	}

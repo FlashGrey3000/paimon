@@ -10,14 +10,25 @@ import (
 func Execute(t config.Task) error {
 	switch t.Action.Type {
 	case "log":
-		fmt.Println(t.Action.Message)
-		return nil
+		return executeLog(t)
 
 	case "script":
-		cmd := exec.Command(t.Action.Path)
-		return cmd.Run()
+		return executeScript(t)
 
 	default:
 		return fmt.Errorf("unknown action type: %q", t.Action.Type)
 	}
+}
+
+func executeLog(t config.Task) error {
+	fmt.Println(t.Action.Params["message"])
+	return nil
+}
+
+func executeScript(t config.Task) error {
+	path := t.Action.Params["path"]
+
+	cmd := exec.Command(path)
+
+	return cmd.Run()
 }

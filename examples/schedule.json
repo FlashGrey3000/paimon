@@ -8,18 +8,22 @@
       },
       "action": {
         "type": "log",
-        "message": "Hello Traveller! Paimon is Paimon"
+        "params": {
+          "message": "Hello from Paimon!"
+        }
       }
     },
     {
       "name": "Run test script",
       "schedule": {
-        "days": ["monday"],
-        "time": "16:43"
+        "days": ["tuesday"],
+        "time": "16:00"
       },
       "action": {
         "type": "script",
-        "path": "./scripts/test.sh"
+        "params": {
+          "path": "./scripts/test.sh"
+        }
       }
     }
   ]
