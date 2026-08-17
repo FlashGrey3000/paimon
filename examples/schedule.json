@@ -1,0 +1,26 @@
+{
+  "tasks": [
+    {
+      "name": "Test greeting",
+      "schedule": {
+        "days": ["monday", "wednesday", "friday"],
+        "time": "15:30"
+      },
+      "action": {
+        "type": "log",
+        "message": "Hello Traveller! Paimon is Paimon"
+      }
+    },
+    {
+      "name": "Run test script",
+      "schedule": {
+        "days": ["tuesday"],
+        "time": "16:00"
+      },
+      "action": {
+        "type": "script",
+        "path": "./scripts/test.sh"
+      }
+    }
+  ]
+}
