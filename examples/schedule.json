@@ -14,8 +14,8 @@
     {
       "name": "Run test script",
       "schedule": {
-        "days": ["tuesday"],
-        "time": "16:00"
+        "days": ["monday"],
+        "time": "16:43"
       },
       "action": {
         "type": "script",
