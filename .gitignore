@@ -30,3 +30,11 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Virtual Environments
+.venv/
+venv/
+
+# Python stuff
+__pycache__/
+*.pyc
