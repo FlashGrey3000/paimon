@@ -1,0 +1,134 @@
+{
+  "tasks": [
+    {
+      "name": "Software Architecture",
+      "schedule": {
+        "days": ["monday"],
+        "time": "08:00"
+      },
+      "action": {
+        "type": "online_class",
+        "params": {
+          "duration_minutes": "90"
+        }
+      }
+    },
+    {
+      "name": "Agile Methodologies",
+      "schedule": {
+        "days": ["monday"],
+        "time": "09:50"
+      },
+      "action": {
+        "type": "online_class",
+        "params": {
+          "duration_minutes": "90"
+        }
+      }
+    },
+    {
+      "name": "Blockchain Technology",
+      "schedule": {
+        "days": ["tuesday"],
+        "time": "09:50"
+      },
+      "action": {
+        "type": "online_class",
+        "params": {
+          "duration_minutes": "90"
+        }
+      }
+    },
+    {
+      "name": "Agile Methodologies",
+      "schedule": {
+        "days": ["tuesday"],
+        "time": "13:05"
+      },
+      "action": {
+        "type": "online_class",
+        "params": {
+          "duration_minutes": "45"
+        }
+      }
+    },
+    {
+      "name": "Software Architecture",
+      "schedule": {
+        "days": ["wednesday"],
+        "time": "09:50"
+      },
+      "action": {
+        "type": "online_class",
+        "params": {
+          "duration_minutes": "45"
+        }
+      }
+    },
+    {
+      "name": "Project Attendance",
+      "schedule": {
+        "days": ["wednesday"],
+        "time": "10:35"
+      },
+      "action": {
+        "type": "log",
+        "params": {
+          "message": "Project attendance — LMS automation not implemented yet."
+        }
+      }
+    },
+    {
+      "name": "Blockchain Technology",
+      "schedule": {
+        "days": ["wednesday"],
+        "time": "13:05"
+      },
+      "action": {
+        "type": "online_class",
+        "params": {
+          "duration_minutes": "45"
+        }
+      }
+    },
+    {
+      "name": "Project Attendance",
+      "schedule": {
+        "days": ["monday", "thursday"],
+        "time": "13:05"
+      },
+      "action": {
+        "type": "log",
+        "params": {
+          "message": "Project attendance — LMS automation not implemented yet."
+        }
+      }
+    },
+    {
+      "name": "Project Attendance",
+      "schedule": {
+        "days": ["tuesday", "wednesday", "thursday", "friday"],
+        "time": "14:10"
+      },
+      "action": {
+        "type": "log",
+        "params": {
+          "message": "Project attendance — LMS automation not implemented yet."
+        }
+      }
+    },
+    {
+      "name": "Project Attendance",
+      "schedule": {
+        "days": ["friday"],
+        "time": "09:50"
+      },
+      "action": {
+        "type": "log",
+        "params": {
+          "message": "Project attendance — LMS automation not implemented yet."
+        }
+      }
+    }
+  ]
+}

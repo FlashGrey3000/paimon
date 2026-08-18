@@ -1,28 +1,16 @@
 {
   "tasks": [
+    
     {
-      "name": "Test greeting",
-      "schedule": {
-        "days": ["monday", "wednesday", "friday"],
-        "time": "15:30"
-      },
-      "action": {
-        "type": "log",
-        "params": {
-          "message": "Hello from Paimon!"
-        }
-      }
-    },
-    {
-      "name": "Run test script",
+      "name": "Agile Methodologies",
       "schedule": {
         "days": ["tuesday"],
-        "time": "16:00"
+        "time": "13:08"
       },
       "action": {
-        "type": "script",
+        "type": "online_class",
         "params": {
-          "path": "./scripts/test.sh"
+          "duration_minutes": "60"
         }
       }
     }
