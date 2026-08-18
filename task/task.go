@@ -2,7 +2,9 @@ package task
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
+	"strconv"
 
 	"github.com/FlashGrey3000/paimon/config"
 )
@@ -14,6 +16,9 @@ func Execute(t config.Task) error {
 
 	case "script":
 		return executeScript(t)
+
+	case "online_class":
+		return executeOnlineClass(t)
 
 	default:
 		return fmt.Errorf("unknown action type: %q", t.Action.Type)
@@ -29,6 +34,31 @@ func executeScript(t config.Task) error {
 	path := t.Action.Params["path"]
 
 	cmd := exec.Command(path)
+
+	return cmd.Run()
+}
+
+func executeOnlineClass(t config.Task) error {
+	duration, ok := t.Action.Params["duration_minutes"]
+	if !ok {
+		return fmt.Errorf("online_class action requires duration_minutes")
+	}
+
+	if _, err := strconv.Atoi(duration); err != nil {
+		return fmt.Errorf("invalid duration_minutes: %q", duration)
+	}
+
+	cmd := exec.Command(
+		"uv",
+		"run",
+		"python",
+		"online_class/login.py",
+		duration,
+	)
+
+	cmd.Dir = "automation"
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
 
 	return cmd.Run()
 }

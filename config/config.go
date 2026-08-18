@@ -38,8 +38,9 @@ var validDays = map[string]bool{
 }
 
 var validActions = map[string]bool{
-	"log":    true,
-	"script": true,
+	"log":          true,
+	"script":       true,
+	"online_class": true,
 }
 
 func Load(path string) (Config, error) {
