@@ -1,7 +1,19 @@
 import os
+import sys
+import time
 
 from dotenv import load_dotenv
+from playwright.sync_api import Error as PlaywrightError
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
+
+
+ATTENDANCE_ID = "147992"
+
+ATTENDANCE_WAIT_MINUTES = 15
+NAVIGATION_RETRIES = 3
+NAVIGATION_RETRY_DELAY = 5
+
 
 load_dotenv()
 
@@ -9,41 +21,111 @@ username = os.environ["LMS_USERNAME"]
 password = os.environ["LMS_PASSWORD"]
 url = os.environ["LMS_URL"]
 
-attendance_url = f"{url}/mod/attendance/view.php?id=147992"
+attendance_url = f"{url}/mod/attendance/view.php?id={ATTENDANCE_ID}"
 
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(headless=False)
+def goto_with_retry(page, target_url: str):
+    for attempt in range(1, NAVIGATION_RETRIES + 1):
+        try:
+            print(
+                f"Opening {target_url} "
+                f"(attempt {attempt}/{NAVIGATION_RETRIES})"
+            )
 
-    page = browser.new_page()
+            page.goto(target_url)
 
-    print(f"Opening {url}")
-    page.goto(url)
+            return
 
-    print("Page loaded:", page.title())
+        except PlaywrightError as e:
+            print(f"Navigation failed: {e}")
 
-    page.locator("#username").fill(username)
-    page.locator("#password").fill(password)
+            if attempt == NAVIGATION_RETRIES:
+                raise
 
-    print("Username and password filled.")
+            print(
+                f"Retrying in {NAVIGATION_RETRY_DELAY} seconds..."
+            )
 
-    page.locator("#loginbtn").click()
+            time.sleep(NAVIGATION_RETRY_DELAY)
 
-    print("Log in clicked.")
 
-    page.wait_for_load_state("domcontentloaded")
+def run():
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False)
 
-    print("Login successful.")
-    print("Current URL:", page.url)
-    print("Page title:", page.title())
+        page = browser.new_page()
 
-    page.goto(attendance_url)
-    page.wait_for_load_state("domcontentloaded")
+        # Login
+        goto_with_retry(page, url)
 
-    print("Attendance page loaded.")
-    print("Current URL:", page.url)
-    print("Page title:", page.title())
+        print("Page loaded:", page.title())
 
-    input("Press Enter to close the browser...")
+        page.locator("#username").fill(username)
+        page.locator("#password").fill(password)
 
-    browser.close()
+        print("Username and password filled.")
+
+        page.locator("#loginbtn").click()
+
+        print("Log in clicked.")
+
+        page.wait_for_load_state("domcontentloaded")
+
+        print("Login successful.")
+        print("Current URL:", page.url)
+        print("Page title:", page.title())
+
+        # Attendance page
+        goto_with_retry(page, attendance_url)
+
+        print("Attendance page loaded.")
+        print("Current URL:", page.url)
+        print("Page title:", page.title())
+
+        # Wait for attendance to become available
+        print(
+            f"Waiting up to {ATTENDANCE_WAIT_MINUTES} minutes "
+            "for attendance to become available..."
+        )
+
+        # TODO:
+        # Replace this with the actual attendance button/element
+        # once it becomes available.
+        #
+        # Example:
+        #
+        # attendance_button = page.get_by_role(
+        #     "button",
+        #     name="Submit attendance"
+        # )
+        #
+        # try:
+        #     attendance_button.click(
+        #         timeout=ATTENDANCE_WAIT_MINUTES * 60 * 1000
+        #     )
+        #
+        #     print("Attendance submitted.")
+        #
+        # except PlaywrightTimeoutError:
+        #     print(
+        #         f"Attendance did not become available within "
+        #         f"{ATTENDANCE_WAIT_MINUTES} minutes."
+        #     )
+        #     return
+
+        print("Attendance action is not implemented yet.")
+
+        input("Press Enter to close the browser...")
+
+        browser.close()
+
+
+if __name__ == "__main__":
+    try:
+        run()
+    except PlaywrightTimeoutError as e:
+        print(f"Timed out: {e}")
+        sys.exit(1)
+    except PlaywrightError as e:
+        print(f"Playwright error: {e}")
+        sys.exit(1)
