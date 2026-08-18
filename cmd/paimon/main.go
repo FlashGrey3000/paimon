@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	configPath := "examples/schedule.json"
+	configPath := "examples/timetable-7a.json"
 
 	cfg, err := config.Load(configPath)
 	if err != nil {

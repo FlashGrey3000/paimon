@@ -94,20 +94,7 @@
     {
       "name": "Project Attendance",
       "schedule": {
-        "days": ["monday", "thursday"],
-        "time": "13:05"
-      },
-      "action": {
-        "type": "log",
-        "params": {
-          "message": "Project attendance — LMS automation not implemented yet."
-        }
-      }
-    },
-    {
-      "name": "Project Attendance",
-      "schedule": {
-        "days": ["tuesday", "wednesday", "thursday", "friday"],
+        "days": ["wednesday", "thursday"],
         "time": "14:10"
       },
       "action": {
