@@ -15,7 +15,11 @@ Paimon is a personal event orchestration daemon
 
 Paimon runs as a long-lived daemon. It reads a recurring weekly schedule, determines the next task to execute, waits until that time, and dispatches the configured action.  
 
+When started during an active `online_class` or `lms_attendance` window, Paimon dispatches that task immediately. An online class remains open only for its remaining duration.
+
 Currently, actions can include logging, shell scripts, and browser automation.
+
+Time-bound actions use `params.duration_minutes` as their active window. For example, an online class scheduled at 08:00 with a 90-minute duration can be joined immediately when Paimon starts any time before 09:30. LMS attendance tasks use the same setting to define when an attendance attempt is still valid.
 
 # Getting Started
 ## Requirements

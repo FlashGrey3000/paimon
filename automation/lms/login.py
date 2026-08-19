@@ -10,7 +10,6 @@ from playwright.sync_api import sync_playwright
 
 ATTENDANCE_ID = "147992"
 
-ATTENDANCE_WAIT_MINUTES = 15
 NAVIGATION_RETRIES = 3
 NAVIGATION_RETRY_DELAY = 5
 
@@ -49,7 +48,7 @@ def goto_with_retry(page, target_url: str):
             time.sleep(NAVIGATION_RETRY_DELAY)
 
 
-def run():
+def run(attendance_wait_seconds: int):
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=False)
         page = browser.new_page()
@@ -83,7 +82,7 @@ def run():
 
         # Wait for attendance to become available
         print(
-            f"Waiting up to {ATTENDANCE_WAIT_MINUTES} minutes "
+            f"Waiting up to {attendance_wait_seconds} seconds "
             "for attendance to become available..."
         )
 
@@ -94,7 +93,7 @@ def run():
 
         try:
             submit_attendance.click(
-                timeout=ATTENDANCE_WAIT_MINUTES * 60 * 1000
+                timeout=attendance_wait_seconds * 1000
             )
 
             print("Submit attendance clicked.")
@@ -102,7 +101,7 @@ def run():
         except PlaywrightTimeoutError:
             print(
                 "Attendance did not become available within "
-                f"{ATTENDANCE_WAIT_MINUTES} minutes."
+                f"{attendance_wait_seconds} seconds."
             )
             return
 
@@ -133,8 +132,22 @@ def run():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Usage: python login.py <attendance_wait_seconds>")
+        sys.exit(1)
+
     try:
-        run()
+        attendance_wait_seconds = int(sys.argv[1])
+    except ValueError:
+        print("Attendance wait must be an integer number of seconds.")
+        sys.exit(1)
+
+    if attendance_wait_seconds <= 0:
+        print("Attendance wait must be greater than zero.")
+        sys.exit(1)
+
+    try:
+        run(attendance_wait_seconds)
 
     except PlaywrightTimeoutError as e:
         print(f"Timed out: {e}")

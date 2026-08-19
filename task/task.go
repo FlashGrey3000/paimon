@@ -5,11 +5,14 @@ import (
 	"os"
 	"os/exec"
 	"strconv"
+	"time"
 
 	"github.com/FlashGrey3000/paimon/config"
 )
 
-func Execute(t config.Task) error {
+// Execute runs a task. durationOverride is used when a time-bound task is
+// started after its scheduled time; zero uses the configured duration.
+func Execute(t config.Task, durationOverride time.Duration) error {
 	switch t.Action.Type {
 	case "log":
 		return executeLog(t)
@@ -18,10 +21,10 @@ func Execute(t config.Task) error {
 		return executeScript(t)
 
 	case "online_class":
-		return executeOnlineClass(t)
+		return executeOnlineClass(t, durationOverride)
 
 	case "lms_attendance":
-		return executeLMSAttendance(t)
+		return executeLMSAttendance(t, durationOverride)
 
 	default:
 		return fmt.Errorf("unknown action type: %q", t.Action.Type)
@@ -41,22 +44,27 @@ func executeScript(t config.Task) error {
 	return cmd.Run()
 }
 
-func executeOnlineClass(t config.Task) error {
-	duration, ok := t.Action.Params["duration_minutes"]
-	if !ok {
-		return fmt.Errorf("online_class action requires duration_minutes")
+func executeOnlineClass(t config.Task, durationOverride time.Duration) error {
+	duration, err := t.Action.Duration()
+	if err != nil {
+		return err
 	}
 
-	if _, err := strconv.Atoi(duration); err != nil {
-		return fmt.Errorf("invalid duration_minutes: %q", duration)
+	if durationOverride > 0 {
+		duration = durationOverride
 	}
+
+	durationSeconds := strconv.FormatInt(
+		int64(duration.Round(time.Second)/time.Second),
+		10,
+	)
 
 	cmd := exec.Command(
 		"uv",
 		"run",
 		"python",
 		"online_class/login.py",
-		duration,
+		durationSeconds,
 	)
 
 	cmd.Dir = "automation"
@@ -66,12 +74,27 @@ func executeOnlineClass(t config.Task) error {
 	return cmd.Run()
 }
 
-func executeLMSAttendance(t config.Task) error {
+func executeLMSAttendance(t config.Task, durationOverride time.Duration) error {
+	duration, err := t.Action.Duration()
+	if err != nil {
+		return err
+	}
+
+	if durationOverride > 0 {
+		duration = durationOverride
+	}
+
+	durationSeconds := strconv.FormatInt(
+		int64(duration.Round(time.Second)/time.Second),
+		10,
+	)
+
 	cmd := exec.Command(
 		"uv",
 		"run",
 		"python",
 		"lms/login.py",
+		durationSeconds,
 	)
 
 	cmd.Dir = "automation"

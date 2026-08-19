@@ -49,7 +49,7 @@ def goto_with_retry(page, target_url: str):
             time.sleep(NAVIGATION_RETRY_DELAY)
 
 
-def run(duration_minutes: int):
+def run(duration_seconds: int):
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=False)
 
@@ -122,27 +122,27 @@ def run(duration_minutes: int):
         print("Join Session clicked.")
         print(
             f"Keeping browser open for "
-            f"{duration_minutes} minutes."
+            f"{duration_seconds} seconds."
         )
 
-        time.sleep(duration_minutes * 60)
+        time.sleep(duration_seconds)
 
         print("Class duration completed. Closing browser.")
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("Usage: python login.py <duration_minutes>")
+        print("Usage: python login.py <duration_seconds>")
         sys.exit(1)
 
     try:
-        duration_minutes = int(sys.argv[1])
+        duration_seconds = int(sys.argv[1])
     except ValueError:
-        print("Duration must be an integer.")
+        print("Duration must be an integer number of seconds.")
         sys.exit(1)
 
-    if duration_minutes <= 0:
+    if duration_seconds <= 0:
         print("Duration must be greater than zero.")
         sys.exit(1)
 
-    run(duration_minutes)
+    run(duration_seconds)

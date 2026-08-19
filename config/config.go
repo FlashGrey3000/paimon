@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 	"time"
 )
 
@@ -38,9 +39,9 @@ var validDays = map[string]bool{
 }
 
 var validActions = map[string]bool{
-	"log":           true,
-	"script":        true,
-	"online_class":  true,
+	"log":            true,
+	"script":         true,
+	"online_class":   true,
 	"lms_attendance": true,
 }
 
@@ -126,7 +127,30 @@ func (a Action) Validate() error {
 		if a.Params["path"] == "" {
 			return fmt.Errorf("script action requires a path")
 		}
+
+	case "online_class", "lms_attendance":
+		if _, err := a.Duration(); err != nil {
+			return err
+		}
 	}
 
 	return nil
+}
+
+// Duration returns the configured active window for time-bound actions.
+func (a Action) Duration() (time.Duration, error) {
+	minutes, ok := a.Params["duration_minutes"]
+	if !ok {
+		return 0, fmt.Errorf("%s action requires duration_minutes", a.Type)
+	}
+
+	value, err := strconv.Atoi(minutes)
+	if err != nil || value <= 0 {
+		return 0, fmt.Errorf(
+			"invalid duration_minutes %q (expected a positive integer)",
+			minutes,
+		)
+	}
+
+	return time.Duration(value) * time.Minute, nil
 }
