@@ -52,7 +52,6 @@ def goto_with_retry(page, target_url: str):
 def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=False)
-
         page = browser.new_page()
 
         # Login
@@ -88,32 +87,45 @@ def run():
             "for attendance to become available..."
         )
 
-        # TODO:
-        # Replace this with the actual attendance button/element
-        # once it becomes available.
-        #
-        # Example:
-        #
-        # attendance_button = page.get_by_role(
-        #     "button",
-        #     name="Submit attendance"
-        # )
-        #
-        # try:
-        #     attendance_button.click(
-        #         timeout=ATTENDANCE_WAIT_MINUTES * 60 * 1000
-        #     )
-        #
-        #     print("Attendance submitted.")
-        #
-        # except PlaywrightTimeoutError:
-        #     print(
-        #         f"Attendance did not become available within "
-        #         f"{ATTENDANCE_WAIT_MINUTES} minutes."
-        #     )
-        #     return
+        submit_attendance = page.get_by_role(
+            "link",
+            name="Submit attendance"
+        )
 
-        print("Attendance action is not implemented yet.")
+        try:
+            submit_attendance.click(
+                timeout=ATTENDANCE_WAIT_MINUTES * 60 * 1000
+            )
+
+            print("Submit attendance clicked.")
+
+        except PlaywrightTimeoutError:
+            print(
+                "Attendance did not become available within "
+                f"{ATTENDANCE_WAIT_MINUTES} minutes."
+            )
+            return
+
+        # Select "Present"
+        present = page.locator(
+            "label.form-check-label",
+            has_text="Present"
+        )
+
+        present.click()
+
+        print("Present selected.")
+
+        # Submit attendance
+        save_changes = page.locator("#id_submitbutton")
+
+        save_changes.click()
+
+        page.wait_for_load_state("domcontentloaded")
+
+        print("Attendance submitted successfully.")
+        print("Current URL:", page.url)
+        print("Page title:", page.title())
 
         input("Press Enter to close the browser...")
 
@@ -123,9 +135,11 @@ def run():
 if __name__ == "__main__":
     try:
         run()
+
     except PlaywrightTimeoutError as e:
         print(f"Timed out: {e}")
         sys.exit(1)
+
     except PlaywrightError as e:
         print(f"Playwright error: {e}")
         sys.exit(1)

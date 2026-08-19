@@ -20,6 +20,9 @@ func Execute(t config.Task) error {
 	case "online_class":
 		return executeOnlineClass(t)
 
+	case "lms_attendance":
+		return executeLMSAttendance(t)
+
 	default:
 		return fmt.Errorf("unknown action type: %q", t.Action.Type)
 	}
@@ -54,6 +57,21 @@ func executeOnlineClass(t config.Task) error {
 		"python",
 		"online_class/login.py",
 		duration,
+	)
+
+	cmd.Dir = "automation"
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
+	return cmd.Run()
+}
+
+func executeLMSAttendance(t config.Task) error {
+	cmd := exec.Command(
+		"uv",
+		"run",
+		"python",
+		"lms/login.py",
 	)
 
 	cmd.Dir = "automation"
