@@ -63,6 +63,33 @@ Currently only the 7A semester timetable exists. You can make changes to it if y
 go run cmd/paimon/main.go
 ```
 
+## Running paimon as a CLI command
+If you want to run `paimon` from anywhere in your terminal without setting up a full systemd service, you can add a simple alias or function to your shell configuration. 
+
+Because Paimon needs to run from its project root to read configuration files, a function is recommended over a basic alias.
+
+**For Bash or Zsh (`~/.bashrc` or `~/.zshrc`):**
+```sh
+paimon() {
+    local current_dir=$PWD
+    cd /path/to/your/paimon
+    go run cmd/paimon/main.go
+    cd $current_dir
+}
+```
+**For Fish (`~/.config/fish/config.fish`):**
+```sh
+function paimon
+    set -l current_dir $PWD
+    cd /path/to/your/paimon
+    go run cmd/paimon/main.go
+    cd $current_dir
+end
+```
+>[NOTE] : 
+>  Be sure to replace `/path/to/your/paimon` with the **actual absolute path** to where you cloned this repository! After adding this, restart your terminal or `source` your config file (e.g., source ~/.bashrc).
+
+
 # Running paimon as a daemon
 This was the intended usecase for paimon initially and this is how I use paimon.  
 
@@ -134,7 +161,7 @@ The last one is particularly nice to see what's up with paimon :)
 - [x] Script execution
 - [x] Online class automation
 - [x] LMS login/navigation
-- [ ] LMS attendance submission
+- [x] LMS attendance submission
 - [ ] Improved logging
 
 ### Future
